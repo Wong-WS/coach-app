@@ -733,7 +733,8 @@ export default function DashboardPage() {
     }));
     setDuplicatePrefill({
       className: c.className ?? '',
-      date: selectedDateStr,
+      // Copying a past lesson onto that same past day is almost never wanted.
+      date: selectedDateStr < todayStr ? todayStr : selectedDateStr,
       startTime: c.startTime,
       endTime: c.endTime,
       locationId: c.locationId,
@@ -1625,10 +1626,11 @@ function ClassActionsMenu({
   onCancel,
 }: {
   canMarkDone: boolean;
-  onMarkDone: () => void;
-  onEdit: () => void;
+  onMarkDone?: () => void;
+  // Omitted for done lessons: the charge already happened, so only Duplicate is offered.
+  onEdit?: () => void;
   onDuplicate: () => void;
-  onCancel: () => void;
+  onCancel?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
@@ -1648,12 +1650,14 @@ function ClassActionsMenu({
     onClick: () => void;
     danger?: boolean;
   }[] = [
-    ...(canMarkDone
+    ...(canMarkDone && onMarkDone
       ? [{ label: 'Mark done', icon: <IconCheck size={14} />, onClick: onMarkDone }]
       : []),
-    { label: 'Edit', icon: <IconEdit size={14} />, onClick: onEdit },
+    ...(onEdit ? [{ label: 'Edit', icon: <IconEdit size={14} />, onClick: onEdit }] : []),
     { label: 'Duplicate', icon: <IconCopy size={14} />, onClick: onDuplicate },
-    { label: 'Cancel lesson', icon: <IconTrash size={14} />, onClick: onCancel, danger: true },
+    ...(onCancel
+      ? [{ label: 'Cancel lesson', icon: <IconTrash size={14} />, onClick: onCancel, danger: true }]
+      : []),
   ];
 
   return (
@@ -1904,13 +1908,14 @@ function ClassCard({
         </div>
         <div style={{ minHeight: 28, minWidth: 28 }} className="flex items-end">
           {doneLoading ? null : isDone ? (
-            compact ? (
-              <span className="fade-in inline-flex">
+            <span className="fade-in inline-flex items-center gap-2">
+              {compact && (
                 <Btn size="sm" variant="ghost" onClick={onUndo}>
                   <IconUndo size={12} />
                 </Btn>
-              </span>
-            ) : null
+              )}
+              <ClassActionsMenu canMarkDone={false} onDuplicate={onDuplicate} />
+            </span>
           ) : (
             <span className="fade-in inline-flex">
               <ClassActionsMenu
