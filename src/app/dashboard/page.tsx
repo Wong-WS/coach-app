@@ -1771,6 +1771,13 @@ function ClassCard({
     !hasBackingException &&
     (!cls.startDate || !cls.endDate || cls.startDate !== cls.endDate);
 
+  // Dim the content of done lessons, not the card itself: opacity on the card
+  // would trap the ⋯ menu under the next card (and fade the menu too).
+  const dim: React.CSSProperties = {
+    opacity: doneLoading ? 1 : isDone ? 0.72 : 1,
+    transition: 'opacity 180ms ease-out',
+  };
+
   return (
     <div
       className="rounded-[14px] border flex items-stretch relative"
@@ -1779,14 +1786,13 @@ function ClassCard({
         borderColor: 'var(--line)',
         padding: compact ? 14 : 16,
         gap: compact ? 12 : 16,
-        opacity: doneLoading ? 1 : isDone ? 0.72 : 1,
-        transition: 'opacity 180ms ease-out',
       }}
     >
       {/* Time column */}
       <div
         className="flex-shrink-0 border-r"
         style={{
+          ...dim,
           width: compact ? 58 : 66,
           paddingRight: compact ? 12 : 16,
           borderColor: 'var(--line)',
@@ -1817,7 +1823,7 @@ function ClassCard({
       </div>
 
       {/* Main */}
-      <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+      <div className="flex-1 min-w-0 flex flex-col gap-1.5" style={dim}>
         <div className="flex items-center gap-2 flex-wrap">
           {isRecurring && (
             <span
@@ -1899,6 +1905,7 @@ function ClassCard({
         <div
           className="mono tnum font-semibold"
           style={{
+            ...dim,
             color: 'var(--ink)',
             fontSize: compact ? 14 : 15,
             letterSpacing: '-0.2px',
