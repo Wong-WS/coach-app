@@ -29,6 +29,7 @@ import {
   useLocations,
   useAwayPeriods,
 } from '@/hooks/useCoachData';
+import { useTodayStr } from '@/hooks/useTodayStr';
 import { useToast } from '@/components/ui/Toast';
 import type { AwayPeriod, Booking, ClassException, LessonLog, Student, Wallet } from '@/types';
 import {
@@ -153,7 +154,12 @@ export default function DashboardPage() {
 
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const selectedDateStr = useMemo(() => ymd(selectedDate), [selectedDate]);
-  const todayStr = useMemo(() => ymd(new Date()), []);
+  // Live "today": a tab left open overnight must roll over, or today looks like
+  // the future and Mark all done / mark-as-done disappear. If the coach was on
+  // the old today, follow them to the new one.
+  const todayStr = useTodayStr((prev) => {
+    setSelectedDate((d) => (ymd(d) === prev ? new Date() : d));
+  });
 
   const { classExceptions, loading: classExceptionsLoading } = useClassExceptions(coach?.id, selectedDateStr);
   const { awayPeriods } = useAwayPeriods(coach?.id, selectedDateStr);
